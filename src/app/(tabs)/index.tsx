@@ -19,7 +19,8 @@ import { useTouches } from '@/chooser/useTouches';
 import { WinnerFlood } from '@/chooser/WinnerFlood';
 import { QuestionCard } from '@/questions/QuestionCard';
 import { useStore } from '@/settings/store';
-import { colors, playerColors, teamColors } from '@/theme/colors';
+import { colors, ink, playerColors, stroke, teamColors } from '@/theme/colors';
+import { fonts, type } from '@/theme/type';
 import { Button } from '@/ui/Button';
 import { tabBarStyle } from '@/ui/navigation';
 
@@ -133,8 +134,8 @@ export default function ChooserScreen() {
   if (state.phase === 'idle') {
     hint =
       settings.mode === 'hold'
-        ? { title: 'Everyone, put a finger on the screen', sub: 'Hold still. A pick happens after 3 seconds.' }
-        : { title: 'Tap once for each player', sub: 'Tap a dot again to remove it.' };
+        ? { title: 'Fingers down, everyone', sub: 'Hold still. Someone gets picked after 3 seconds.' }
+        : { title: 'Tap once per player', sub: 'Tap a dot again to remove it.' };
   } else if (state.phase === 'collecting' && settings.mode === 'hold') {
     hint = mouseInHoldMode
       ? {
@@ -162,6 +163,22 @@ export default function ChooserScreen() {
 
       {hint && (
         <View pointerEvents="none" style={styles.hint}>
+          {state.phase === 'idle' && (
+            <View style={styles.target}>
+              {playerColors.slice(0, 5).map((c, i) => (
+                <View
+                  key={c}
+                  style={[
+                    styles.targetDot,
+                    {
+                      backgroundColor: c,
+                      transform: [{ rotate: `${i * 72 - 90}deg` }, { translateX: 148 }],
+                    },
+                  ]}
+                />
+              ))}
+            </View>
+          )}
           <Text style={styles.hintTitle}>{hint.title}</Text>
           {hint.sub ? <Text style={styles.hintSub}>{hint.sub}</Text> : null}
         </View>
@@ -181,8 +198,12 @@ export default function ChooserScreen() {
 
       {showChrome && (
         <View pointerEvents="box-none" style={[styles.topBar, { paddingTop: insets.top + 8 }]}>
-          <View pointerEvents="none">
+          <View pointerEvents="none" style={styles.brandRow}>
             <Text style={styles.brand}>TAP ROULETTE</Text>
+            <View style={styles.modeTag}>
+              <Text style={styles.modeText}>{settings.mode === 'hold' ? 'Hold mode' : 'Tap mode'}
+                {state.players.length > 0 ? ` · ${state.players.length}` : ''}</Text>
+            </View>
           </View>
         </View>
       )}
@@ -230,8 +251,27 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 32,
   },
-  hintTitle: { color: colors.text, fontSize: 24, fontWeight: '800', textAlign: 'center' },
-  hintSub: { color: colors.textMuted, fontSize: 15, textAlign: 'center', marginTop: 10 },
+  target: {
+    position: 'absolute',
+    width: 296,
+    height: 296,
+    borderRadius: 148,
+    borderWidth: stroke,
+    borderColor: ink,
+    borderStyle: 'dashed',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  targetDot: {
+    position: 'absolute',
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    borderWidth: stroke,
+    borderColor: ink,
+  },
+  hintTitle: { ...type.display, fontSize: 24, lineHeight: 32, textAlign: 'center', maxWidth: 260 },
+  hintSub: { ...type.muted, fontSize: 15, textAlign: 'center', marginTop: 12, maxWidth: 220 },
   topBar: {
     position: 'absolute',
     top: 0,
@@ -242,7 +282,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
   },
-  brand: { color: colors.textMuted, fontSize: 15, fontWeight: '800', letterSpacing: 1.5 },
+  brandRow: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  brand: { fontFamily: fonts.display, fontSize: 14, letterSpacing: -0.5, color: ink },
+  modeTag: {
+    borderWidth: stroke,
+    borderColor: ink,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    backgroundColor: colors.yellow,
+  },
+  modeText: { fontFamily: fonts.bodyBold, fontSize: 12, color: ink },
   bottomBar: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' },
   resultBar: { paddingHorizontal: 16 },
   tapButtons: { flexDirection: 'row', gap: 12, paddingHorizontal: 16 },

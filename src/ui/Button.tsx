@@ -1,43 +1,62 @@
-import { Pressable, StyleSheet, Text, ViewStyle } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import type { ComponentProps } from 'react';
+import { StyleProp, StyleSheet, Text, ViewStyle } from 'react-native';
 
-import { colors, textOn } from '@/theme/colors';
+import { colors, radius, textOn } from '@/theme/colors';
+import { fonts } from '@/theme/type';
+
+import { Raised } from './Raised';
 
 interface Props {
   label: string;
   onPress: () => void;
   color?: string;
+  /** solid: filled with `color`. ghost: paper face, for the quieter action. */
   variant?: 'solid' | 'ghost';
-  style?: ViewStyle;
+  icon?: ComponentProps<typeof Ionicons>['name'];
+  style?: StyleProp<ViewStyle>;
   disabled?: boolean;
+  accessibilityLabel?: string;
 }
 
-export function Button({ label, onPress, color = colors.accent, variant = 'solid', style, disabled }: Props) {
-  const solid = variant === 'solid';
+export function Button({
+  label,
+  onPress,
+  color = colors.accent,
+  variant = 'solid',
+  icon,
+  style,
+  disabled,
+  accessibilityLabel,
+}: Props) {
+  const fill = variant === 'solid' ? color : colors.surface;
+  const fg = textOn(fill);
   return (
-    <Pressable
-      accessibilityRole="button"
+    <Raised
       onPress={onPress}
       disabled={disabled}
-      style={({ pressed }) => [
-        styles.base,
-        solid
-          ? { backgroundColor: color }
-          : { backgroundColor: 'transparent', borderColor: colors.border, borderWidth: 1.5 },
-        { opacity: disabled ? 0.4 : pressed ? 0.75 : 1 },
-        style,
-      ]}>
-      <Text style={[styles.label, { color: solid ? textOn(color) : colors.text }]}>{label}</Text>
-    </Pressable>
+      color={fill}
+      radius={radius.md}
+      offset={variant === 'solid' ? 4 : 3}
+      style={style}
+      accessibilityLabel={accessibilityLabel ?? label}
+      faceStyle={styles.face}>
+      {icon ? <Ionicons name={icon} size={20} color={fg} accessible={false} /> : null}
+      <Text style={[styles.label, { color: fg }]} numberOfLines={1}>
+        {label}
+      </Text>
+    </Raised>
   );
 }
 
 const styles = StyleSheet.create({
-  base: {
-    minHeight: 52,
+  face: {
+    minHeight: 54,
     paddingHorizontal: 20,
-    borderRadius: 16,
+    flexDirection: 'row',
+    gap: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  label: { fontSize: 17, fontWeight: '700' },
+  label: { fontFamily: fonts.bodyBold, fontSize: 17 },
 });

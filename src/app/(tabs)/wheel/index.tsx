@@ -1,13 +1,16 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { WHEEL_CATEGORIES, WheelCategory } from '@/games/wheel/presets';
 import { useWheels } from '@/games/wheel/useWheels';
 import { WheelSvg } from '@/games/wheel/WheelSvg';
 import { useStore } from '@/settings/store';
-import { colors } from '@/theme/colors';
+import { colors, ink, stroke } from '@/theme/colors';
+import { fonts, type } from '@/theme/type';
+import { Chip } from '@/ui/Chip';
+import { Raised } from '@/ui/Raised';
 import { ScreenTitle } from '@/ui/ScreenTitle';
 
 type Filter = WheelCategory | 'all';
@@ -27,48 +30,52 @@ export default function WheelListScreen() {
 
   return (
     <View style={styles.root}>
-      <ScreenTitle title="Spin the Wheel" subtitle="Pick a wheel, or make your own." />
+      <ScreenTitle title="Wheels" subtitle="Pick a wheel, or make your own." kicker="Spin to decide" />
       <View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-          {chips.map((c) => {
-            const active = c.id === filter;
-            return (
-              <Pressable
-                key={c.id}
-                accessibilityRole="button"
-                accessibilityState={{ selected: active }}
-                onPress={() => setFilter(c.id)}
-                style={[styles.chip, active && styles.chipActive]}>
-                <Text style={[styles.chipText, active && styles.chipTextActive]}>{c.label}</Text>
-              </Pressable>
-            );
-          })}
+          {chips.map((c) => (
+            <Chip key={c.id} label={c.label} selected={c.id === filter} onPress={() => setFilter(c.id)} />
+          ))}
         </ScrollView>
       </View>
 
       <ScrollView contentContainerStyle={styles.list}>
-        <Pressable
-          accessibilityRole="button"
+        <Raised
           onPress={() => router.push({ pathname: '/wheel/edit', params: {} })}
-          style={({ pressed }) => [styles.create, pressed && styles.pressed]}>
-          <Ionicons name="add-circle" size={28} color={colors.accent} />
-          <Text style={styles.createText}>Create your own wheel</Text>
-        </Pressable>
+          accessibilityLabel="Create your own wheel"
+          color={colors.yellow}
+          radius={20}
+          offset={5}
+          faceStyle={styles.create}>
+          <View style={styles.plus}>
+            <Ionicons name="add" size={26} color={ink} accessible={false} />
+          </View>
+          <View style={styles.cardText}>
+            <Text style={styles.cardTitle}>Make your own</Text>
+            <Text style={styles.createMeta}>Names, chores, restaurants. Up to 24 slices.</Text>
+          </View>
+        </Raised>
 
         {shown.map((w) => (
-          <Pressable
+          <Raised
             key={w.id}
-            accessibilityRole="button"
             onPress={() => router.push({ pathname: '/wheel/[id]', params: { id: w.id } })}
-            style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
+            accessibilityLabel={`${w.title}, ${w.options.length} options`}
+            radius={20}
+            faceStyle={styles.card}>
             <View style={styles.cardText}>
               <Text style={styles.cardTitle}>{w.title}</Text>
-              <Text style={styles.cardMeta}>
-                {w.options.length} options{w.builtIn ? '' : ' · yours'}
-              </Text>
+              <View style={styles.metaRow}>
+                <Text style={styles.cardMeta}>{w.options.length} options</Text>
+                {!w.builtIn && (
+                  <View style={styles.yours}>
+                    <Text style={styles.yoursText}>Yours</Text>
+                  </View>
+                )}
+              </View>
             </View>
-            <WheelSvg options={w.options} size={84} showLabels={false} />
-          </Pressable>
+            <WheelSvg options={w.options} size={76} showLabels={false} />
+          </Raised>
         ))}
         {!settings.adultConfirmed && (
           <Text style={styles.footnote}>
@@ -82,41 +89,26 @@ export default function WheelListScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
-  chips: { paddingHorizontal: 16, gap: 8, paddingBottom: 12 },
-  chip: {
-    paddingHorizontal: 16,
-    paddingVertical: 9,
-    borderRadius: 999,
+  chips: { paddingHorizontal: 20, gap: 8, paddingBottom: 16 },
+  list: { paddingHorizontal: 20, paddingBottom: 32, gap: 12, maxWidth: 640, width: '100%', alignSelf: 'center' },
+  create: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, minHeight: 96 },
+  plus: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    borderWidth: stroke,
+    borderColor: ink,
     backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  chipActive: { backgroundColor: colors.accent, borderColor: colors.accent },
-  chipText: { color: colors.textMuted, fontWeight: '700' },
-  chipTextActive: { color: '#FFFFFF' },
-  list: { paddingHorizontal: 16, paddingBottom: 32, gap: 12, maxWidth: 640, width: '100%', alignSelf: 'center' },
-  create: {
-    flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    padding: 18,
-    borderRadius: 20,
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: colors.border,
+    justifyContent: 'center',
   },
-  createText: { color: colors.text, fontSize: 17, fontWeight: '700' },
-  card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 16,
-    borderRadius: 20,
-    backgroundColor: colors.surface,
-    gap: 12,
-  },
-  pressed: { opacity: 0.7 },
+  createMeta: { fontFamily: fonts.bodyMedium, color: ink, fontSize: 14, marginTop: 4 },
+  card: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, paddingLeft: 16, paddingRight: 12, gap: 12 },
   cardText: { flex: 1 },
-  cardTitle: { color: colors.text, fontSize: 18, fontWeight: '800' },
-  cardMeta: { color: colors.textMuted, fontSize: 14, marginTop: 4 },
-  footnote: { color: colors.textMuted, fontSize: 13, textAlign: 'center', marginTop: 8 },
+  cardTitle: { ...type.title, fontSize: 15, lineHeight: 21 },
+  metaRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 },
+  cardMeta: { fontFamily: fonts.bodyMedium, color: colors.textMuted, fontSize: 14 },
+  yours: { backgroundColor: colors.mint, borderWidth: 2, borderColor: ink, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 1 },
+  yoursText: { fontFamily: fonts.bodyBold, fontSize: 12, color: ink },
+  footnote: { fontFamily: fonts.body, color: colors.textMuted, fontSize: 13, textAlign: 'center', marginTop: 8 },
 });

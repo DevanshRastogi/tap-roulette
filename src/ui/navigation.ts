@@ -1,20 +1,21 @@
 import { Platform } from 'react-native';
 
-import { colors } from '@/theme/colors';
+import { colors, ink, stroke } from '@/theme/colors';
+import { fonts } from '@/theme/type';
 
 export const tabBarStyle = {
-  backgroundColor: colors.surface,
-  borderTopColor: colors.border,
-  borderTopWidth: 1,
+  backgroundColor: colors.bg,
+  borderTopColor: ink,
+  borderTopWidth: stroke,
   // Phones size the bar themselves (plus the home-indicator inset); the browser needs a little room.
-  ...(Platform.OS === 'web' ? { height: 62, paddingBottom: 6, paddingTop: 4 } : {}),
+  ...(Platform.OS === 'web' ? { height: 70, paddingBottom: 8, paddingTop: 6 } : { paddingTop: 6 }),
 };
 
 /** Header look for screens pushed inside a tab (wheel spin page, each mini-game). */
 export const stackScreenOptions = {
   headerStyle: { backgroundColor: colors.bg },
   headerTintColor: colors.text,
-  headerTitleStyle: { fontWeight: '800' as const },
+  headerTitleStyle: { fontFamily: fonts.display, fontSize: 17 },
   headerShadowVisible: false,
   headerBackButtonDisplayMode: 'minimal' as const,
   contentStyle: { backgroundColor: colors.bg },

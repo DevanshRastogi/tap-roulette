@@ -7,7 +7,8 @@ import { MAX_OPTIONS, MIN_OPTIONS, newWheelId } from '@/games/wheel/presets';
 import { useWheels } from '@/games/wheel/useWheels';
 import { segmentColor, WheelSvg } from '@/games/wheel/WheelSvg';
 import { useStore } from '@/settings/store';
-import { colors } from '@/theme/colors';
+import { colors, ink, stroke } from '@/theme/colors';
+import { fonts, type } from '@/theme/type';
 import { Button } from '@/ui/Button';
 
 export default function EditWheelScreen() {
@@ -53,6 +54,7 @@ export default function EditWheelScreen() {
         placeholder="e.g. Who's buying snacks?"
         placeholderTextColor={colors.textMuted}
         style={styles.input}
+        accessibilityLabel="Wheel name"
         maxLength={40}
       />
 
@@ -68,6 +70,7 @@ export default function EditWheelScreen() {
             placeholder={`Option ${i + 1}`}
             placeholderTextColor={colors.textMuted}
             style={[styles.input, styles.optionInput]}
+            accessibilityLabel={`Option ${i + 1}`}
             maxLength={30}
           />
           <Pressable
@@ -75,20 +78,21 @@ export default function EditWheelScreen() {
             disabled={options.length <= MIN_OPTIONS}
             accessibilityRole="button"
             accessibilityLabel={`Remove option ${i + 1}`}
-            hitSlop={8}
-            style={{ opacity: options.length <= MIN_OPTIONS ? 0.3 : 1 }}>
-            <Ionicons name="close-circle" size={26} color={colors.textMuted} />
+            hitSlop={6}
+            style={[styles.remove, { opacity: options.length <= MIN_OPTIONS ? 0.3 : 1 }]}>
+            <Ionicons name="close" size={22} color={ink} />
           </Pressable>
         </View>
       ))}
 
       <Button
-        label="+ Add option"
+        label="Add option"
+        icon="add"
         variant="ghost"
         onPress={addOption}
         disabled={options.length >= MAX_OPTIONS}
       />
-      <Button label="Save wheel" onPress={save} disabled={!canSave} />
+      <Button label="Save wheel" icon="checkmark" onPress={save} disabled={!canSave} />
       {!canSave && (
         <Text style={styles.help}>Give it a name and at least {MIN_OPTIONS} options.</Text>
       )}
@@ -114,7 +118,7 @@ export default function EditWheelScreen() {
               </View>
             </>
           ) : (
-            <Button label="Delete this wheel" variant="ghost" onPress={() => setConfirmDelete(true)} />
+            <Button label="Delete this wheel" icon="trash-outline" variant="ghost" onPress={() => setConfirmDelete(true)} />
           )}
         </View>
       )}
@@ -124,23 +128,34 @@ export default function EditWheelScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
-  content: { padding: 16, paddingBottom: 48, gap: 10, maxWidth: 560, width: '100%', alignSelf: 'center' },
+  content: { padding: 20, paddingBottom: 48, gap: 12, maxWidth: 560, width: '100%', alignSelf: 'center' },
   preview: { alignItems: 'center', marginBottom: 6 },
-  label: { color: colors.textMuted, fontSize: 13, fontWeight: '700', textTransform: 'uppercase', marginTop: 10 },
+  label: { ...type.label, marginTop: 12 },
   input: {
     backgroundColor: colors.surface,
-    color: colors.text,
+    color: ink,
     borderRadius: 14,
-    borderWidth: 1,
-    borderColor: colors.border,
+    borderWidth: stroke,
+    borderColor: ink,
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 16,
+    fontFamily: fonts.bodyMedium,
   },
   optionRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  swatch: { width: 14, height: 14, borderRadius: 7 },
+  swatch: { width: 18, height: 18, borderRadius: 9, borderWidth: 2, borderColor: ink },
   optionInput: { flex: 1 },
-  help: { color: colors.textMuted, fontSize: 14, textAlign: 'center' },
+  remove: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    borderWidth: stroke,
+    borderColor: ink,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  help: { fontFamily: fonts.body, color: colors.textMuted, fontSize: 14, textAlign: 'center' },
   danger: { marginTop: 24, gap: 10 },
   row: { flexDirection: 'row', gap: 10 },
   flex: { flex: 1 },

@@ -16,8 +16,10 @@ import { wheelTarget } from '@/games/gameMath';
 import { useWheels } from '@/games/wheel/useWheels';
 import { segmentColor, WheelSvg } from '@/games/wheel/WheelSvg';
 import { useStore } from '@/settings/store';
-import { colors, textOn } from '@/theme/colors';
+import { colors, ink, stroke, textOn } from '@/theme/colors';
+import { fonts, type } from '@/theme/type';
 import { Button } from '@/ui/Button';
+import { Raised } from '@/ui/Raised';
 
 const SPIN_MS = 4800;
 
@@ -92,8 +94,13 @@ export default function WheelSpinScreen() {
         options={{
           title: wheel.title,
           headerRight: () => (
-            <Pressable onPress={openEditor} hitSlop={10} accessibilityRole="button">
-              <Text style={styles.headerBtn}>{editLabel}</Text>
+            <Pressable
+              onPress={openEditor}
+              hitSlop={10}
+              accessibilityRole="button"
+              accessibilityLabel={wheel.builtIn ? 'Copy this wheel' : 'Edit this wheel'}
+              style={({ pressed }) => [styles.headerBtn, pressed && { backgroundColor: colors.surfaceRaised }]}>
+              <Text style={styles.headerBtnText}>{editLabel}</Text>
             </Pressable>
           ),
         }}
@@ -115,23 +122,26 @@ export default function WheelSpinScreen() {
         {/* Fixed pointer at 12 o'clock */}
         <View style={styles.pointer} pointerEvents="none">
           <Svg width={36} height={40}>
-            <Polygon points="4,2 32,2 18,36" fill="#FFFFFF" stroke={colors.bg} strokeWidth={3} />
+            <Polygon points="4,3 32,3 18,36" fill={colors.accent} stroke={ink} strokeWidth={3.5} strokeLinejoin="round" />
           </Svg>
         </View>
       </View>
 
-      <View style={[styles.resultCard, { borderColor: result !== null ? resultColor : colors.border }]}>
+      <Raised
+        color={result !== null ? resultColor : colors.surface}
+        radius={20}
+        offset={5}
+        style={styles.resultBox}
+        faceStyle={styles.resultCard}>
         {result !== null ? (
           <>
-            <Text style={styles.resultLabel}>The wheel says</Text>
-            <View style={[styles.resultPill, { backgroundColor: resultColor }]}>
-              <Text style={[styles.resultText, { color: textOn(resultColor) }]}>{wheel.options[result]}</Text>
-            </View>
+            <Text style={[styles.resultLabel, { color: textOn(resultColor) }]}>The wheel says</Text>
+            <Text style={[styles.resultText, { color: textOn(resultColor) }]}>{wheel.options[result]}</Text>
           </>
         ) : (
           <Text style={styles.resultLabel}>{spinning ? 'Spinning…' : 'Tap the wheel to spin it'}</Text>
         )}
-      </View>
+      </Raised>
 
       <Button label={spinning ? 'Spinning…' : result !== null ? 'Spin again' : 'Spin'} onPress={spin} disabled={spinning} style={styles.spinBtn} />
     </ScrollView>
@@ -140,45 +150,44 @@ export default function WheelSpinScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
-  content: { alignItems: 'center', padding: 16, paddingBottom: 32, gap: 18 },
+  content: { alignItems: 'center', padding: 20, paddingBottom: 32, gap: 20 },
   wheelWrap: {
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 6,
-    borderColor: '#FFFFFF',
+    borderColor: ink,
+    backgroundColor: ink,
+    boxShadow: `7px 7px 0px ${ink}`,
   },
   hubWrap: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   hub: {
-    width: 76,
-    height: 76,
-    borderRadius: 38,
-    backgroundColor: colors.bg,
-    borderWidth: 4,
-    borderColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  hubText: { color: colors.text, fontWeight: '900', fontSize: 16, letterSpacing: 1 },
-  pointer: { position: 'absolute', top: 0, left: 0, right: 0, alignItems: 'center', zIndex: 2 },
-  resultCard: {
-    alignSelf: 'stretch',
-    maxWidth: 480,
-    width: '100%',
-    minHeight: 96,
-    borderRadius: 20,
-    borderWidth: 2,
+    width: 80,
+    height: 80,
+    borderRadius: 40,
     backgroundColor: colors.surface,
+    borderWidth: 4,
+    borderColor: ink,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 16,
-    gap: 10,
   },
-  resultLabel: { color: colors.textMuted, fontSize: 15, fontWeight: '600' },
-  resultPill: { borderRadius: 16, paddingHorizontal: 18, paddingVertical: 10 },
-  resultText: { fontSize: 24, fontWeight: '900', textAlign: 'center' },
+  hubText: { fontFamily: fonts.display, color: ink, fontSize: 14, letterSpacing: -0.5 },
+  pointer: { position: 'absolute', top: 0, left: 0, right: 0, alignItems: 'center', zIndex: 2 },
+  resultBox: { alignSelf: 'stretch', maxWidth: 480, width: '100%' },
+  resultCard: { minHeight: 104, alignItems: 'center', justifyContent: 'center', padding: 16, gap: 6 },
+  resultLabel: { ...type.label, color: colors.textMuted },
+  resultText: { ...type.display, fontSize: 26, lineHeight: 34, textAlign: 'center' },
   spinBtn: { alignSelf: 'stretch', maxWidth: 480, width: '100%' },
-  headerBtn: { color: colors.accent, fontSize: 17, fontWeight: '700', paddingHorizontal: 8 },
+  headerBtn: {
+    minHeight: 36,
+    justifyContent: 'center',
+    paddingHorizontal: 14,
+    borderRadius: 999,
+    borderWidth: stroke,
+    borderColor: ink,
+    marginRight: 4,
+  },
+  headerBtnText: { fontFamily: fonts.bodyBold, color: ink, fontSize: 15 },
   missing: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, backgroundColor: colors.bg },
-  missingText: { color: colors.text, fontSize: 18 },
+  missingText: { ...type.bodyStrong, fontSize: 18 },
 });

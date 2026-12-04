@@ -1,9 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import type { ComponentProps } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { colors } from '@/theme/colors';
+import { colors, ink, stroke } from '@/theme/colors';
+import { fonts, type } from '@/theme/type';
+import { Raised } from '@/ui/Raised';
 import { ScreenTitle } from '@/ui/ScreenTitle';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -18,53 +20,62 @@ const GAMES: {
   {
     href: '/games/arrow',
     title: 'Spin the Arrow',
-    blurb: 'Put the phone in the middle of the group. Whoever it points at is up.',
+    blurb: 'Phone in the middle. Whoever it points at is up.',
     icon: 'navigate',
-    color: '#FF4D6D',
+    color: colors.yellow,
   },
   {
     href: '/games/number',
     title: 'Random Number',
-    blurb: 'Choose a range and how many numbers. Repeats optional.',
+    blurb: 'Any range, as many as you need.',
     icon: 'keypad',
-    color: '#3A86FF',
+    color: colors.blue,
   },
   {
     href: '/games/coin',
     title: 'Coin Flip',
-    blurb: 'Heads or tails, with a running score.',
+    blurb: 'Heads or tails, scored.',
     icon: 'disc',
-    color: '#FFB703',
+    color: colors.pink,
   },
   {
     href: '/games/dice',
     title: 'Dice',
-    blurb: 'Roll up to 6 dice. Shake your phone to roll.',
+    blurb: 'Up to 6. Shake to roll.',
     icon: 'dice',
-    color: '#06D6A0',
+    color: colors.mint,
   },
 ];
 
 export default function GamesScreen() {
+  const [arrow, number, coin, dice] = GAMES;
+  const tile = (g: (typeof GAMES)[number], wide: boolean) => (
+    <Raised
+      key={g.href}
+      onPress={() => router.push(g.href)}
+      accessibilityLabel={`${g.title}. ${g.blurb}`}
+      color={g.color}
+      radius={22}
+      offset={5}
+      style={wide ? styles.wide : styles.half}
+      faceStyle={[styles.face, wide && styles.faceWide]}>
+      <View style={[styles.badge, wide && styles.badgeWide]}>
+        <Ionicons name={g.icon} size={wide ? 44 : 30} color={ink} accessible={false} />
+      </View>
+      <View style={wide ? styles.textWide : undefined}>
+        <Text style={[styles.title, { color: g.color === colors.blue ? '#FFFFFF' : ink }]}>{g.title}</Text>
+        <Text style={[styles.blurb, { color: g.color === colors.blue ? '#FFFFFF' : ink }]}>{g.blurb}</Text>
+      </View>
+    </Raised>
+  );
+
   return (
     <View style={styles.root}>
-      <ScreenTitle title="Games" subtitle="Quick ways to let luck decide." />
+      <ScreenTitle title="Games" subtitle="Four quick ways to let luck decide." kicker="Side games" kickerColor={colors.mint} />
       <ScrollView contentContainerStyle={styles.list}>
-        {GAMES.map((g) => (
-          <Pressable
-            key={g.href}
-            accessibilityRole="button"
-            onPress={() => router.push(g.href)}
-            style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
-            <View style={styles.text}>
-              <Text style={styles.title}>{g.title}</Text>
-              <Text style={styles.blurb}>{g.blurb}</Text>
-            </View>
-            <View style={[styles.badge, { backgroundColor: g.color }]}>
-              <Ionicons name={g.icon} size={40} color="#0B0B12" />
-            </View>
-          </Pressable>
-        ))}
+        {tile(arrow, true)}
+        <View style={styles.grid}>{[number, coin].map((g) => tile(g, false))}</View>
+        {tile(dice, true)}
       </ScrollView>
     </View>
   );
@@ -72,18 +83,24 @@ export default function GamesScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
-  list: { paddingHorizontal: 16, paddingBottom: 32, gap: 12, maxWidth: 640, width: '100%', alignSelf: 'center' },
-  card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 16,
-    padding: 18,
-    borderRadius: 22,
+  list: { paddingHorizontal: 20, paddingBottom: 32, gap: 14, maxWidth: 640, width: '100%', alignSelf: 'center' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
+  wide: { width: '100%' },
+  half: { flexGrow: 1, flexBasis: '45%' },
+  face: { padding: 16, gap: 14, minHeight: 168, justifyContent: 'space-between' },
+  faceWide: { flexDirection: 'row', alignItems: 'center', minHeight: 140 },
+  badge: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    borderWidth: stroke,
+    borderColor: ink,
     backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  pressed: { opacity: 0.7 },
-  text: { flex: 1 },
-  title: { color: colors.text, fontSize: 20, fontWeight: '800' },
-  blurb: { color: colors.textMuted, fontSize: 15, marginTop: 6, lineHeight: 21 },
-  badge: { width: 76, height: 76, borderRadius: 38, alignItems: 'center', justifyContent: 'center' },
+  badgeWide: { width: 84, height: 84, borderRadius: 42 },
+  textWide: { flex: 1 },
+  title: { ...type.title, fontSize: 16 },
+  blurb: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 19, marginTop: 6 },
 });

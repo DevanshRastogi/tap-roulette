@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { haptic } from '@/chooser/haptics';
 import { generateNumbers } from '@/games/gameMath';
 import { useStore } from '@/settings/store';
-import { colors } from '@/theme/colors';
+import { colors, ink, stroke } from '@/theme/colors';
+import { fonts, type } from '@/theme/type';
+import { Toggle } from '@/ui/controls';
+import { Raised } from '@/ui/Raised';
 import { Button } from '@/ui/Button';
 
-const ACCENT = '#3A86FF';
+const ACCENT = colors.accent;
 const ROLL_MS = 700;
 
 function NumField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
@@ -20,6 +23,7 @@ function NumField({ label, value, onChange }: { label: string; value: string; on
         keyboardType="numbers-and-punctuation"
         inputMode="numeric"
         style={styles.input}
+        accessibilityLabel={label}
         maxLength={9}
         selectTextOnFocus
       />
@@ -69,9 +73,9 @@ export default function NumberScreen() {
 
   return (
     <ScrollView style={styles.root} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <View style={[styles.display, single && styles.displaySingle]}>
+      <Raised color={colors.blue} radius={24} offset={6} faceStyle={[styles.display, single && styles.displaySingle]}>
         {numbers.length === 0 ? (
-          <Text style={styles.placeholder}>{error ?? '?'}</Text>
+          <Text style={error ? styles.placeholderError : styles.placeholder}>{error ?? '?'}</Text>
         ) : single ? (
           <Text style={styles.big} adjustsFontSizeToFit numberOfLines={1}>
             {numbers[0]}
@@ -85,7 +89,7 @@ export default function NumberScreen() {
             ))}
           </View>
         )}
-      </View>
+      </Raised>
       {error && numbers.length > 0 ? <Text style={styles.error}>{error}</Text> : null}
 
       <View style={styles.row}>
@@ -95,7 +99,7 @@ export default function NumberScreen() {
       </View>
       <View style={styles.switchRow}>
         <Text style={styles.switchLabel}>No repeats</Text>
-        <Switch value={unique} onValueChange={setUnique} />
+        <Toggle label="No repeats" value={unique} onChange={setUnique} />
       </View>
 
       <Button label={rolling ? 'Rolling…' : 'Generate'} color={ACCENT} disabled={rolling} onPress={generate} />
@@ -105,39 +109,39 @@ export default function NumberScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
-  content: { padding: 16, gap: 16, maxWidth: 560, width: '100%', alignSelf: 'center' },
-  display: {
-    minHeight: 200,
-    borderRadius: 24,
-    backgroundColor: colors.surface,
-    borderWidth: 2,
-    borderColor: ACCENT,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 16,
-  },
+  content: { padding: 20, gap: 18, maxWidth: 560, width: '100%', alignSelf: 'center' },
+  display: { minHeight: 200, alignItems: 'center', justifyContent: 'center', padding: 16 },
   displaySingle: { minHeight: 240 },
-  placeholder: { color: colors.textMuted, fontSize: 18, textAlign: 'center' },
-  big: { color: colors.text, fontSize: 110, fontWeight: '900', fontVariant: ['tabular-nums'] },
+  placeholder: { fontFamily: fonts.display, color: '#FFFFFF', fontSize: 64, textAlign: 'center' },
+  placeholderError: { fontFamily: fonts.bodyBold, color: '#FFFFFF', fontSize: 18, textAlign: 'center' },
+  big: { fontFamily: fonts.displayBlack, color: '#FFFFFF', fontSize: 104, letterSpacing: -4, fontVariant: ['tabular-nums'] },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
-  chip: { backgroundColor: ACCENT, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 8, minWidth: 56 },
-  chipText: { color: '#FFFFFF', fontSize: 22, fontWeight: '800', textAlign: 'center', fontVariant: ['tabular-nums'] },
-  error: { color: colors.danger, textAlign: 'center' },
+  chip: {
+    backgroundColor: colors.surface,
+    borderWidth: stroke,
+    borderColor: ink,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    minWidth: 56,
+  },
+  chipText: { fontFamily: fonts.display, color: ink, fontSize: 20, textAlign: 'center', fontVariant: ['tabular-nums'] },
+  error: { fontFamily: fonts.bodyBold, color: colors.danger, textAlign: 'center' },
   row: { flexDirection: 'row', gap: 10 },
   field: { flex: 1, gap: 6 },
-  fieldLabel: { color: colors.textMuted, fontSize: 13, fontWeight: '700', textTransform: 'uppercase' },
+  fieldLabel: { ...type.label, fontSize: 11 },
   input: {
     backgroundColor: colors.surface,
-    color: colors.text,
+    color: ink,
     borderRadius: 14,
-    borderWidth: 1,
-    borderColor: colors.border,
+    borderWidth: stroke,
+    borderColor: ink,
     paddingHorizontal: 12,
     paddingVertical: 12,
     fontSize: 20,
-    fontWeight: '700',
+    fontFamily: fonts.bodyBold,
     textAlign: 'center',
   },
-  switchRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  switchLabel: { color: colors.text, fontSize: 16 },
+  switchRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 48 },
+  switchLabel: { fontFamily: fonts.bodyMedium, color: colors.text, fontSize: 16 },
 });

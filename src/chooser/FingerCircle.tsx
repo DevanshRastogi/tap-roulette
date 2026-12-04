@@ -11,7 +11,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
 
-import { textOn } from '@/theme/colors';
+import { ink, textOn } from '@/theme/colors';
+import { fonts } from '@/theme/type';
 
 export type CircleLook = 'normal' | 'highlight' | 'winner' | 'loser';
 
@@ -72,10 +73,10 @@ export function FingerCircle({ x, y, color, look, progress, label }: Props) {
           style={[
             styles.glow,
             glowStyle,
-            // The winner gets a white halo so it stands out against its own colour flooding the screen.
+            // The winner gets an ink halo so it stands out against its own colour flooding the screen.
             look === 'winner'
-              ? { backgroundColor: '#FFFFFF', opacity: 0.4 }
-              : { backgroundColor: color, opacity: look === 'highlight' ? 0.45 : 0.22 },
+              ? { backgroundColor: 'transparent', borderWidth: 4, borderColor: ink, opacity: 1 }
+              : { backgroundColor: color, opacity: look === 'highlight' ? 0.55 : 0.28 },
           ]}
         />
         {progress > 0 && (
@@ -84,8 +85,8 @@ export function FingerCircle({ x, y, color, look, progress, label }: Props) {
               cx={SIZE / 2}
               cy={SIZE / 2}
               r={RING_R}
-              stroke={color}
-              strokeOpacity={0.25}
+              stroke={ink}
+              strokeOpacity={0.15}
               strokeWidth={RING_W}
               fill="none"
             />
@@ -93,7 +94,7 @@ export function FingerCircle({ x, y, color, look, progress, label }: Props) {
               cx={SIZE / 2}
               cy={SIZE / 2}
               r={RING_R}
-              stroke={color}
+              stroke={ink}
               strokeWidth={RING_W}
               strokeLinecap="round"
               fill="none"
@@ -127,7 +128,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 3,
-    borderColor: 'rgba(255,255,255,0.85)',
+    borderColor: ink,
   },
-  label: { fontSize: 22, fontWeight: '800' },
+  label: { fontFamily: fonts.display, fontSize: 22 },
 });

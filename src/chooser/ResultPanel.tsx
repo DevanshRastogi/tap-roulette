@@ -1,8 +1,10 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { Outcome } from '@/chooser/chooserMachine';
-import { colors, teamColors, teamNames } from '@/theme/colors';
+import { colors, ink, stroke, teamColors, teamNames } from '@/theme/colors';
+import { fonts, type } from '@/theme/type';
 import { Button } from '@/ui/Button';
+import { Raised } from '@/ui/Raised';
 
 interface Props {
   outcome: Outcome;
@@ -48,13 +50,13 @@ export function ResultPanel({ outcome, accent, bottomInset, onQuestion, onNewRou
       : [];
 
   return (
-    <View style={[styles.panel, { marginBottom: bottomInset + 16 }]}>
+    <Raised offset={6} radius={24} style={[styles.panel, { marginBottom: bottomInset + 16 }]} faceStyle={styles.face}>
       <Text style={styles.title}>{h.title}</Text>
       <Text style={styles.subtitle}>{h.subtitle}</Text>
       {teamSizes.length > 0 && (
         <View style={styles.teams}>
           {teamSizes.map((n, t) => (
-            <View key={t} style={[styles.teamChip, { borderColor: teamColors[t] }]}>
+            <View key={t} style={[styles.teamChip, { borderColor: ink }]}>
               <View style={[styles.dot, { backgroundColor: teamColors[t] }]} />
               <Text style={styles.teamText}>
                 {teamNames[t]} · {n}
@@ -68,34 +70,28 @@ export function ResultPanel({ outcome, accent, bottomInset, onQuestion, onNewRou
         <Button label="New round" variant="ghost" onPress={onNewRound} />
       </View>
       <Text style={styles.hint}>Or just put fingers back on the screen to go again.</Text>
-    </View>
+    </Raised>
   );
 }
 
 const styles = StyleSheet.create({
-  panel: {
-    maxWidth: 480,
-    width: '100%',
-    backgroundColor: 'rgba(11,11,18,0.92)',
-    borderRadius: 24,
-    padding: 20,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  title: { color: colors.text, fontSize: 26, fontWeight: '800', textAlign: 'center' },
-  subtitle: { color: colors.textMuted, fontSize: 15, textAlign: 'center', marginTop: 6 },
+  panel: { maxWidth: 480, width: '100%' },
+  face: { padding: 20 },
+  title: { ...type.display, fontSize: 22, lineHeight: 30, textAlign: 'center' },
+  subtitle: { ...type.muted, textAlign: 'center', marginTop: 6 },
   buttons: { gap: 10, marginTop: 18 },
-  hint: { color: colors.textMuted, fontSize: 12, textAlign: 'center', marginTop: 12 },
+  hint: { fontFamily: fonts.body, color: colors.textMuted, fontSize: 13, textAlign: 'center', marginTop: 12 },
   teams: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 14 },
   teamChip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    borderWidth: 1.5,
+    borderWidth: stroke,
     borderRadius: 999,
     paddingVertical: 6,
     paddingHorizontal: 12,
+    backgroundColor: colors.surface,
   },
-  dot: { width: 10, height: 10, borderRadius: 5 },
-  teamText: { color: colors.text, fontWeight: '600' },
+  dot: { width: 14, height: 14, borderRadius: 7, borderWidth: 2, borderColor: ink },
+  teamText: { fontFamily: fonts.bodyBold, color: colors.text },
 });

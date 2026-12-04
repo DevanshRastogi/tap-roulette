@@ -11,12 +11,14 @@ import Animated, {
 
 import { haptic } from '@/chooser/haptics';
 import { rollDice } from '@/games/gameMath';
-import { Stepper } from '@/settings/SettingsContent';
+import { Stepper } from '@/ui/controls';
 import { useStore } from '@/settings/store';
-import { colors } from '@/theme/colors';
+import { colors, ink } from '@/theme/colors';
+import { fonts, type } from '@/theme/type';
 import { Button } from '@/ui/Button';
 
-const ACCENT = '#06D6A0';
+const ACCENT = colors.mint;
+const DIE_FILLS = [colors.surface, colors.yellow, colors.pink, colors.mint, '#4CC9F0', '#FF9F1C'];
 const ROLL_MS = 800;
 const SHAKE_G = 1.8;
 
@@ -30,14 +32,14 @@ const PIPS: Record<number, number[]> = {
   6: [0, 2, 3, 5, 6, 8],
 };
 
-function Die({ value, size }: { value: number; size: number }) {
+function Die({ value, size, fill }: { value: number; size: number; fill: string }) {
   const pip = size * 0.17;
   return (
-    <View style={[styles.die, { width: size, height: size, borderRadius: size * 0.2, padding: size * 0.12 }]}>
+    <View style={[styles.die, { backgroundColor: fill, width: size, height: size, borderRadius: size * 0.2, padding: size * 0.12 }]}>
       {Array.from({ length: 9 }, (_, i) => (
         <View key={i} style={styles.cell}>
           {PIPS[value].includes(i) && (
-            <View style={{ width: pip, height: pip, borderRadius: pip / 2, backgroundColor: colors.bg }} />
+            <View style={{ width: pip, height: pip, borderRadius: pip / 2, backgroundColor: ink }} />
           )}
         </View>
       ))}
@@ -119,7 +121,7 @@ export default function DiceScreen() {
       <Pressable style={styles.stage} onPress={() => roll()} accessibilityRole="button" accessibilityLabel="Roll the dice">
         <Animated.View style={[styles.diceRow, tumble]}>
           {values.map((v, i) => (
-            <Die key={i} value={v} size={dieSize} />
+            <Die key={i} value={v} size={dieSize} fill={DIE_FILLS[i % DIE_FILLS.length]} />
           ))}
         </Animated.View>
         <Text style={styles.total}>{rolled && !rolling ? (count > 1 ? `Total: ${total}` : `You rolled ${total}`) : ' '}</Text>
@@ -140,13 +142,14 @@ const styles = StyleSheet.create({
   stage: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 20, padding: 16 },
   diceRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 16, maxWidth: 420 },
   die: {
-    backgroundColor: '#FFFFFF',
     flexDirection: 'row',
     flexWrap: 'wrap',
-    boxShadow: '0px 6px 12px rgba(0, 0, 0, 0.45)',
+    borderWidth: 3.5,
+    borderColor: ink,
+    boxShadow: `5px 5px 0px ${ink}`,
   },
   cell: { width: '33.33%', height: '33.33%', alignItems: 'center', justifyContent: 'center' },
-  total: { color: colors.text, fontSize: 30, fontWeight: '900' },
-  hint: { color: colors.textMuted, fontSize: 15 },
-  panel: { padding: 16, gap: 12, maxWidth: 480, width: '100%', alignSelf: 'center' },
+  total: { ...type.display, fontSize: 30, lineHeight: 40 },
+  hint: { fontFamily: fonts.bodyMedium, color: colors.textMuted, fontSize: 15 },
+  panel: { padding: 20, gap: 12, maxWidth: 480, width: '100%', alignSelf: 'center' },
 });

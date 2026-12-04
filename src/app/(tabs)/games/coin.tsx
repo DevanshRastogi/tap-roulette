@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
@@ -11,21 +12,23 @@ import Animated, {
 import { haptic } from '@/chooser/haptics';
 import { CoinSide, flipCoin } from '@/games/gameMath';
 import { useStore } from '@/settings/store';
-import { colors } from '@/theme/colors';
+import { colors, ink, stroke } from '@/theme/colors';
+import { fonts, type } from '@/theme/type';
 import { Button } from '@/ui/Button';
+import { Raised } from '@/ui/Raised';
 
 const FLIP_MS = 1400;
 const SIZE = 220;
-const HEADS = { fill: '#FFC93C', rim: '#E09F1F', ink: '#5A3A00', label: 'HEADS', mark: '★' };
-const TAILS = { fill: '#D9DDE8', rim: '#9AA1B5', ink: '#2B3040', label: 'TAILS', mark: '◆' };
+const HEADS = { fill: colors.yellow, label: 'HEADS', mark: 'star' as const };
+const TAILS = { fill: colors.mint, label: 'TAILS', mark: 'moon' as const };
 
 function Face({ side }: { side: CoinSide }) {
   const f = side === 'heads' ? HEADS : TAILS;
   return (
-    <View style={[styles.face, { backgroundColor: f.fill, borderColor: f.rim }]}>
-      <View style={[styles.innerRing, { borderColor: f.rim }]}>
-        <Text style={[styles.mark, { color: f.ink }]}>{f.mark}</Text>
-        <Text style={[styles.faceLabel, { color: f.ink }]}>{f.label}</Text>
+    <View style={[styles.face, { backgroundColor: f.fill }]}>
+      <View style={styles.innerRing}>
+        <Ionicons name={f.mark} size={56} color={ink} accessible={false} />
+        <Text style={styles.faceLabel}>{f.label}</Text>
       </View>
     </View>
   );
@@ -100,9 +103,17 @@ export default function CoinScreen() {
 
       <View style={styles.panel}>
         <View style={styles.tally}>
-          <Text style={styles.tallyText}>Heads {heads}</Text>
-          <Text style={styles.tallyDivider}>·</Text>
-          <Text style={styles.tallyText}>Tails {tails}</Text>
+          {(
+            [
+              ['Heads', heads, HEADS.fill],
+              ['Tails', tails, TAILS.fill],
+            ] as const
+          ).map(([label, n, fill]) => (
+            <Raised key={label} color={fill} radius={16} style={styles.flex} faceStyle={styles.score}>
+              <Text style={styles.scoreLabel}>{label}</Text>
+              <Text style={styles.scoreValue}>{n}</Text>
+            </Raised>
+          ))}
         </View>
         <View style={styles.dots}>
           {history.slice(0, 20).map((s, i) => (
@@ -111,7 +122,7 @@ export default function CoinScreen() {
         </View>
         <View style={styles.buttons}>
           <Button label="Reset" variant="ghost" onPress={() => setHistory([])} disabled={!history.length || flipping} />
-          <Button label={flipping ? 'Flipping…' : 'Flip'} color="#FFB703" style={styles.flex} disabled={flipping} onPress={flip} />
+          <Button label={flipping ? 'Flipping…' : 'Flip'} color={colors.accent} style={styles.flex} disabled={flipping} onPress={flip} />
         </View>
       </View>
     </View>
@@ -127,28 +138,31 @@ const styles = StyleSheet.create({
     width: SIZE,
     height: SIZE,
     borderRadius: SIZE / 2,
-    borderWidth: 10,
+    borderWidth: 5,
+    borderColor: ink,
     alignItems: 'center',
     justifyContent: 'center',
   },
   innerRing: {
-    width: SIZE - 52,
-    height: SIZE - 52,
+    width: SIZE - 40,
+    height: SIZE - 40,
     borderRadius: SIZE,
-    borderWidth: 3,
+    borderWidth: stroke,
+    borderColor: ink,
     borderStyle: 'dashed',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 6,
   },
-  mark: { fontSize: 60, lineHeight: 70 },
-  faceLabel: { fontSize: 20, fontWeight: '900', letterSpacing: 4 },
-  result: { color: colors.text, fontSize: 32, fontWeight: '900', minHeight: 40 },
-  panel: { padding: 16, gap: 12, maxWidth: 480, width: '100%', alignSelf: 'center' },
-  tally: { flexDirection: 'row', justifyContent: 'center', gap: 10 },
-  tallyText: { color: colors.text, fontSize: 17, fontWeight: '700' },
-  tallyDivider: { color: colors.textMuted, fontSize: 17 },
-  dots: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6, minHeight: 12 },
-  dot: { width: 12, height: 12, borderRadius: 6 },
+  faceLabel: { fontFamily: fonts.display, fontSize: 16, letterSpacing: 1, color: ink },
+  result: { ...type.display, fontSize: 34, lineHeight: 44, minHeight: 44 },
+  panel: { padding: 20, gap: 14, maxWidth: 480, width: '100%', alignSelf: 'center' },
+  tally: { flexDirection: 'row', gap: 12 },
+  score: { paddingVertical: 10, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  scoreLabel: { fontFamily: fonts.bodyBold, fontSize: 15, color: ink },
+  scoreValue: { fontFamily: fonts.display, fontSize: 24, color: ink },
+  dots: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6, minHeight: 14 },
+  dot: { width: 14, height: 14, borderRadius: 7, borderWidth: 2, borderColor: ink },
   buttons: { flexDirection: 'row', gap: 10 },
   flex: { flex: 1 },
 });

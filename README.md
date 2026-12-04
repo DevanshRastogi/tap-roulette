@@ -34,6 +34,20 @@ The bottom bar switches between four tabs:
   - Dice: 1–6 dice. Shake your phone to roll.
 - **Settings:** chooser options, question categories, vibration, and the 18+ unlock.
 
+## Look and feel
+
+"Game night" neo-brutalism: warm paper background, ink outlines, hard offset shadows and flat
+saturated colours (no gradients, no violet). Headings use Lexend Mega and body text uses
+Public Sans. Everything comes from a few shared files:
+
+- `src/theme/colors.ts`: colours, the player palette, radius and stroke.
+- `src/theme/type.ts`: fonts and text styles.
+- `src/ui/`: `Raised` (the outlined block that sinks into its shadow when pressed), `Button`,
+  `Chip`, `controls` (toggle, segmented, stepper), `ScreenTitle` and the tab bar style.
+
+The design skills used for the revamp are in `.claude/skills/`: ui-ux-pro-max, taste-skill and
+stageshow.
+
 ## Editing questions
 
 All cards live in `src/questions/questions.ts`. Add new ones to the **end** of a list.

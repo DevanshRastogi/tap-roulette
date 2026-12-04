@@ -1,6 +1,7 @@
 import Svg, { Circle, G, Path, Text as SvgText } from 'react-native-svg';
 
-import { playerColors, textOn } from '@/theme/colors';
+import { ink, playerColors, textOn } from '@/theme/colors';
+import { fonts } from '@/theme/type';
 
 /** Segment colours: cycle the palette, never letting the last slice match the first. */
 export function segmentColor(i: number, n: number): string {
@@ -20,6 +21,7 @@ function truncate(label: string, max: number) {
 
 /** A static wheel. Spin it by rotating its container. Segment 0 starts at 12 o'clock. */
 export function WheelSvg({ options, size, showLabels = true }: { options: string[]; size: number; showLabels?: boolean }) {
+  const line = size > 160 ? 3 : 2;
   const n = Math.max(options.length, 1);
   const c = size / 2;
   const R = c - 4;
@@ -29,7 +31,7 @@ export function WheelSvg({ options, size, showLabels = true }: { options: string
 
   return (
     <Svg width={size} height={size}>
-      <Circle cx={c} cy={c} r={c} fill="#FFFFFF" />
+      <Circle cx={c} cy={c} r={c - line / 2} fill={ink} />
       {options.map((label, i) => {
         const start = i * seg;
         const end = (i + 1) * seg;
@@ -43,9 +45,9 @@ export function WheelSvg({ options, size, showLabels = true }: { options: string
             <Path
               d={`M ${c} ${c} L ${a.x} ${a.y} A ${R} ${R} 0 ${large} 1 ${b.x} ${b.y} Z`}
               fill={fill}
-              stroke="#0B0B12"
-              strokeOpacity={0.25}
-              strokeWidth={1}
+              stroke={ink}
+              strokeWidth={line}
+              strokeLinejoin="round"
             />
             {showLabels && (
               // Rotate so +x points along the slice's middle, then write outward from the hub.
@@ -54,7 +56,7 @@ export function WheelSvg({ options, size, showLabels = true }: { options: string
                 y={c + fontSize * 0.35}
                 fill={textOn(fill)}
                 fontSize={fontSize}
-                fontWeight="700"
+                fontFamily={fonts.bodyBold}
                 textAnchor="middle"
                 transform={`rotate(${mid - 90} ${c} ${c})`}>
                 {truncate(label, maxChars)}

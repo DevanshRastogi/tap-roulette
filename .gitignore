@@ -41,3 +41,8 @@ example
 # generated native folders
 /ios
 /android
+
+# Website kit of the taste skill (37 MB of web-only demo assets, not used by this app)
+.claude/skills/design-taste-frontend/assets/
+# Skill working folders
+.taste-skill/

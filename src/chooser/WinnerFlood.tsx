@@ -36,5 +36,5 @@ export function WinnerFlood({ x, y, color }: { x: number; y: number; color: stri
 }
 
 const styles = StyleSheet.create({
-  flood: { position: 'absolute', opacity: 0.9 },
+  flood: { position: 'absolute' },
 });

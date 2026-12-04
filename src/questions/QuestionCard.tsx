@@ -3,8 +3,10 @@ import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useStore } from '@/settings/store';
-import { colors, textOn } from '@/theme/colors';
+import { colors, ink, stroke, textOn } from '@/theme/colors';
+import { fonts, type } from '@/theme/type';
 import { Button } from '@/ui/Button';
+import { Raised } from '@/ui/Raised';
 
 import { CATEGORIES, CATEGORY_BY_ID, Card, CategoryId } from './categories';
 import { DrawFilter, drawCard } from './deck';
@@ -60,24 +62,24 @@ export function QuestionCard({ visible, accent, onClose }: Props) {
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={close}>
       <View style={[styles.backdrop, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16 }]}>
-        <View style={styles.sheet}>
+        <Raised offset={6} radius={28} style={styles.sheetBox} faceStyle={styles.sheet}>
           <View style={styles.header}>
             <Text style={styles.heading}>{card ? 'Your card' : 'Pick your fate'}</Text>
             <Pressable onPress={close} hitSlop={12} accessibilityRole="button" accessibilityLabel="Close">
-              <Text style={styles.close}>Done</Text>
+              <View style={styles.closeBtn}>
+                <Text style={styles.close}>Done</Text>
+              </View>
             </Pressable>
           </View>
 
-          <View style={[styles.card, { borderColor: accent }]}>
+          <View style={[styles.card, { backgroundColor: card ? accent : colors.surfaceRaised, justifyContent: card ? 'space-between' : 'center' }]}>
             {card && cat ? (
               <>
-                <View style={[styles.chip, { backgroundColor: accent }]}>
-                  <Text style={[styles.chipText, { color: textOn(accent) }]}>
-                    {cat.emoji} {cat.label}
-                  </Text>
+                <View style={styles.chip}>
+                  <Text style={styles.chipText}>{cat.label}</Text>
                 </View>
-                <Text style={styles.howTo}>{cat.howTo}</Text>
-                <Text style={styles.cardText}>{card.text}</Text>
+                <Text style={[styles.cardText, { color: textOn(accent) }]}>{card.text}</Text>
+                <Text style={[styles.howTo, { color: textOn(accent) }]}>{cat.howTo}</Text>
               </>
             ) : (
               <Text style={styles.placeholder}>
@@ -87,8 +89,8 @@ export function QuestionCard({ visible, accent, onClose }: Props) {
           </View>
 
           <View style={styles.row}>
-            <Button label="Truth" color={accent} style={styles.flex} onPress={() => draw('truth')} />
-            <Button label="Dare" color={accent} style={styles.flex} onPress={() => draw('dare')} />
+            <Button label="Truth" color={colors.yellow} style={styles.flex} onPress={() => draw('truth')} />
+            <Button label="Dare" color={colors.accent} style={styles.flex} onPress={() => draw('dare')} />
           </View>
           <Button
             label={card ? 'Skip · surprise me' : 'Surprise me'}
@@ -96,7 +98,7 @@ export function QuestionCard({ visible, accent, onClose }: Props) {
             onPress={() => draw('any')}
           />
           <Text style={styles.footer}>Anyone can pass on any card. Keep it fun for everyone.</Text>
-        </View>
+        </Raised>
       </View>
     </Modal>
   );
@@ -105,37 +107,45 @@ export function QuestionCard({ visible, accent, onClose }: Props) {
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.7)',
+    backgroundColor: 'rgba(26,20,17,0.55)',
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 16,
   },
-  sheet: {
-    width: '100%',
-    maxWidth: 480,
-    backgroundColor: colors.surface,
-    borderRadius: 28,
-    padding: 20,
-    gap: 12,
-  },
+  sheetBox: { width: '100%', maxWidth: 480 },
+  sheet: { padding: 20, gap: 14 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  heading: { color: colors.text, fontSize: 20, fontWeight: '800' },
-  close: { color: colors.textMuted, fontSize: 16, fontWeight: '600' },
-  card: {
-    minHeight: 220,
-    borderRadius: 22,
-    borderWidth: 2,
-    backgroundColor: colors.surfaceRaised,
-    padding: 20,
+  heading: { ...type.display, fontSize: 20 },
+  closeBtn: {
+    minHeight: 36,
     justifyContent: 'center',
-    gap: 10,
+    paddingHorizontal: 14,
+    borderRadius: 999,
+    borderWidth: stroke,
+    borderColor: ink,
   },
-  chip: { alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5 },
-  chipText: { color: '#fff', fontWeight: '700', fontSize: 13 },
-  howTo: { color: colors.textMuted, fontSize: 14 },
-  cardText: { color: colors.text, fontSize: 23, fontWeight: '700', lineHeight: 31 },
-  placeholder: { color: colors.textMuted, fontSize: 17, textAlign: 'center', lineHeight: 24 },
+  close: { fontFamily: fonts.bodyBold, color: ink, fontSize: 15 },
+  card: {
+    minHeight: 230,
+    borderRadius: 20,
+    borderWidth: stroke,
+    borderColor: ink,
+    padding: 20,
+    justifyContent: 'space-between',
+    gap: 14,
+  },
+  chip: {
+    alignSelf: 'flex-start',
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    backgroundColor: ink,
+  },
+  chipText: { fontFamily: fonts.bodyBold, color: colors.bg, fontSize: 13 },
+  howTo: { fontFamily: fonts.bodyMedium, fontSize: 14, opacity: 0.85 },
+  cardText: { fontFamily: fonts.bodyBold, fontSize: 24, lineHeight: 31 },
+  placeholder: { ...type.muted, fontSize: 17, textAlign: 'center', lineHeight: 24 },
   row: { flexDirection: 'row', gap: 10 },
   flex: { flex: 1 },
-  footer: { color: colors.textMuted, fontSize: 12, textAlign: 'center' },
+  footer: { fontFamily: fonts.body, color: colors.textMuted, fontSize: 13, textAlign: 'center' },
 });
