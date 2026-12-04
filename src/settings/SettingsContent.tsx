@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { JoinMode, PickType } from '@/chooser/chooserMachine';
@@ -9,7 +9,7 @@ import { Button } from '@/ui/Button';
 
 import { useStore } from './store';
 
-function Segmented<T extends string>({
+export function Segmented<T extends string>({
   options,
   value,
   onChange,
@@ -37,7 +37,7 @@ function Segmented<T extends string>({
   );
 }
 
-function Stepper({
+export function Stepper({
   label,
   value,
   min,
@@ -72,7 +72,7 @@ function Stepper({
   );
 }
 
-export function SettingsSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+export function SettingsContent() {
   const { settings, update, setHistory } = useStore();
   const insets = useSafeAreaInsets();
   const [askAdult, setAskAdult] = useState(false);
@@ -92,17 +92,14 @@ export function SettingsSheet({ visible, onClose }: { visible: boolean; onClose:
   };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <View style={styles.backdrop}>
-        <View style={[styles.sheet, { paddingBottom: insets.bottom + 16, marginTop: insets.top + 40 }]}>
+    <View style={styles.screen}>
+      <View style={[styles.sheet, { paddingTop: insets.top }]}>
           <View style={styles.header}>
             <Text style={styles.title}>Settings</Text>
-            <Pressable onPress={onClose} hitSlop={12} accessibilityRole="button">
-              <Text style={styles.done}>Done</Text>
-            </Pressable>
           </View>
 
           <ScrollView contentContainerStyle={styles.content}>
+            <Text style={styles.group}>Finger chooser</Text>
             <Text style={styles.section}>How players join</Text>
             <Segmented<JoinMode>
               value={settings.mode}
@@ -138,7 +135,7 @@ export function SettingsSheet({ visible, onClose }: { visible: boolean; onClose:
 
             {Platform.OS !== 'web' && (
               <View style={styles.row}>
-                <Text style={styles.rowLabel}>Vibration</Text>
+                <Text style={styles.rowLabel}>Vibration (all games)</Text>
                 <Switch value={settings.haptics} onValueChange={(haptics) => update({ haptics })} />
               </View>
             )}
@@ -160,7 +157,7 @@ export function SettingsSheet({ visible, onClose }: { visible: boolean; onClose:
               <View style={styles.confirm}>
                 <Text style={styles.confirmTitle}>Adults only</Text>
                 <Text style={styles.help}>
-                  Spicy cards are flirty and a bit embarrassing (never explicit). Only switch this on if
+                  Spicy cards and wheels are flirty and a bit embarrassing (never explicit). Only switch this on if
                   everyone playing is 18 or older.
                 </Text>
                 <View style={styles.confirmButtons}>
@@ -188,22 +185,38 @@ export function SettingsSheet({ visible, onClose }: { visible: boolean; onClose:
               }}
             />
             <Text style={styles.help}>Cards don’t repeat until you’ve seen them all. This starts fresh.</Text>
+
+            <Text style={styles.group}>Adults only</Text>
+            <View style={styles.row}>
+              <Text style={styles.rowLabel}>🌶️  Everyone playing is 18+</Text>
+              <Switch
+                value={settings.adultConfirmed}
+                onValueChange={(on) =>
+                  on
+                    ? setAskAdult(true)
+                    : update({ adultConfirmed: false, categories: { ...settings.categories, spicy: false } })
+                }
+              />
+            </View>
+            <Text style={styles.help}>Unlocks the Spicy 18+ question cards and Spicy wheels.</Text>
           </ScrollView>
-        </View>
       </View>
-    </Modal>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', alignItems: 'center' },
+  screen: { flex: 1, backgroundColor: colors.bg, alignItems: 'center' },
   sheet: {
     flex: 1,
     width: '100%',
     maxWidth: 560,
-    backgroundColor: colors.surface,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+  },
+  group: {
+    color: colors.text,
+    fontSize: 20,
+    fontWeight: '800',
+    marginTop: 28,
   },
   header: {
     flexDirection: 'row',

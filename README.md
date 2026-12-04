@@ -11,33 +11,33 @@ Open PowerShell in this folder (`tap-roulette`) and run:
 npx expo start
 ```
 
-- **On this PC:** press `w` to open it in your browser. With a mouse, open Settings (⚙︎) and pick
+- **On this PC:** press `w` to open it in your browser. With a mouse, open the **Settings** tab and pick
   **Tap to add**. A touchscreen laptop can use **Hold fingers**.
 - **On iPhone and Android:** install the free **Expo Go** app, then scan the QR code shown in the
   terminal (iPhone: use the Camera app). The phone and PC must be on the same Wi-Fi. If it won't
   connect, run `npx expo start --tunnel` instead.
 
-## Features (phase 1)
+## What's inside
 
-- **Hold fingers**: up to 10 fingers. It picks after 3 seconds with nobody adding or lifting a
-  finger. **Tap to add** is the mouse-friendly mode.
-- **Pick types:** one winner, several winners, turn order, or teams.
-- **Questions:** 320 original cards in 8 categories:
-  - Icebreakers
-  - Truth
-  - Dare
-  - Would You Rather
-  - Most Likely To
-  - Never Have I Ever
-  - Deep Talk
-  - Spicy 18+ (off until the group confirms everyone is 18+)
+The bottom bar switches between four tabs:
 
-  Cards don't repeat until you've seen them all.
-- Settings and question history are saved on the device.
+- **Chooser:** everyone holds a finger on the screen and it picks one person (or several, a
+  turn order, or teams). The winner can get a question card. There are 320 original cards in 8
+  categories, and the Spicy 18+ category only unlocks once the group confirms everyone is 18+.
+- **Wheel:** 14 ready-made wheels (Party, Decisions, Food, and Spicy 18+ once unlocked). You can
+  also build your own wheel, or copy a built-in one and edit it. Your wheels are saved on the
+  device.
+- **Games:**
+  - Spin the Arrow: put the phone in the middle of the group.
+  - Random Number: choose a range and how many, with or without repeats.
+  - Coin Flip: keeps a running score.
+  - Dice: 1–6 dice. Shake your phone to roll.
+- **Settings:** chooser options, question categories, vibration, and the 18+ unlock.
 
 ## Editing questions
 
 All cards live in `src/questions/questions.ts`. Add new ones to the **end** of a list.
+Built-in wheels live in `src/games/wheel/presets.ts`.
 
 ## Developer commands
 

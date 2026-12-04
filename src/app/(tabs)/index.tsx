@@ -1,5 +1,6 @@
 import { useEffect, useReducer, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useNavigation } from 'expo-router';
+import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -17,10 +18,10 @@ import type { TouchEvt } from '@/chooser/touchTypes';
 import { useTouches } from '@/chooser/useTouches';
 import { WinnerFlood } from '@/chooser/WinnerFlood';
 import { QuestionCard } from '@/questions/QuestionCard';
-import { SettingsSheet } from '@/settings/SettingsSheet';
 import { useStore } from '@/settings/store';
 import { colors, playerColors, teamColors } from '@/theme/colors';
 import { Button } from '@/ui/Button';
+import { tabBarStyle } from '@/ui/navigation';
 
 const TEAM_LETTERS = ['A', 'B', 'C', 'D'];
 
@@ -57,7 +58,6 @@ export default function ChooserScreen() {
   const insets = useSafeAreaInsets();
   const [state, dispatch] = useReducer(chooserReducer, pickConfig, initialState);
   const [now, setNow] = useState(() => Date.now());
-  const [settingsOpen, setSettingsOpen] = useState(false);
   const [questionOpen, setQuestionOpen] = useState(false);
   const [mouseInHoldMode, setMouseInHoldMode] = useState(false);
 
@@ -122,6 +122,13 @@ export default function ChooserScreen() {
   const busy = state.phase === 'countdown' || state.phase === 'choosing';
   const showChrome = !busy && !(state.phase === 'result' && !allLifted);
 
+  // Hide the bottom tab bar while a round is in progress so it can't steal fingers.
+  const navigation = useNavigation();
+  const playing = state.phase !== 'idle' && !(state.phase === 'result' && allLifted);
+  useEffect(() => {
+    navigation.setOptions({ tabBarStyle: playing ? { display: 'none' } : tabBarStyle });
+  }, [navigation, playing]);
+
   let hint: { title: string; sub: string } | null = null;
   if (state.phase === 'idle') {
     hint =
@@ -132,7 +139,7 @@ export default function ChooserScreen() {
     hint = mouseInHoldMode
       ? {
           title: 'A mouse is only one finger',
-          sub: 'Switch to “Tap to add” in Settings to play with a mouse.',
+          sub: 'Switch to “Tap to add” in the Settings tab to play with a mouse.',
         }
       : { title: 'Waiting for more fingers…', sub: 'At least 2 players needed.' };
   } else if (state.phase === 'collecting' && settings.mode === 'tap' && state.players.length < 2) {
@@ -177,14 +184,6 @@ export default function ChooserScreen() {
           <View pointerEvents="none">
             <Text style={styles.brand}>TAP ROULETTE</Text>
           </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Settings"
-            hitSlop={12}
-            onPress={() => setSettingsOpen(true)}
-            style={styles.gear}>
-            <Text style={styles.gearText}>⚙︎</Text>
-          </Pressable>
         </View>
       )}
 
@@ -207,14 +206,13 @@ export default function ChooserScreen() {
           <ResultPanel
             outcome={state.outcome}
             accent={accent}
-            bottomInset={insets.bottom}
+            bottomInset={0}
             onQuestion={() => setQuestionOpen(true)}
             onNewRound={() => dispatch({ type: 'RESET' })}
           />
         </View>
       )}
 
-      <SettingsSheet visible={settingsOpen} onClose={() => setSettingsOpen(false)} />
       <QuestionCard visible={questionOpen} accent={accent} onClose={() => setQuestionOpen(false)} />
     </View>
   );
@@ -245,15 +243,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   brand: { color: colors.textMuted, fontSize: 15, fontWeight: '800', letterSpacing: 1.5 },
-  gear: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  gearText: { color: colors.text, fontSize: 22 },
   bottomBar: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' },
   resultBar: { paddingHorizontal: 16 },
   tapButtons: { flexDirection: 'row', gap: 12, paddingHorizontal: 16 },
