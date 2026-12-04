@@ -1,12 +1,12 @@
 import { useState, type ReactNode } from 'react';
 import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import type { JoinMode, PickType } from '@/chooser/chooserMachine';
+import type { JoinMode } from '@/chooser/chooserMachine';
 import { CATEGORIES, CategoryId } from '@/questions/categories';
 import { colors } from '@/theme/colors';
 import { fonts, type } from '@/theme/type';
 import { Button } from '@/ui/Button';
-import { Row, Segmented, Stepper, Toggle } from '@/ui/controls';
+import { Row, Segmented, Toggle } from '@/ui/controls';
 import { Raised } from '@/ui/Raised';
 import { ScreenTitle } from '@/ui/ScreenTitle';
 
@@ -63,23 +63,6 @@ export function SettingsContent() {
               : 'Tap once per player, then press Pick. Best with a mouse or when passing the phone around.'}
           </Text>
 
-          <Text style={styles.section}>What to pick</Text>
-          <Segmented<PickType>
-            value={settings.pickType}
-            onChange={(pickType) => update({ pickType })}
-            options={[
-              { value: 'single', label: 'One' },
-              { value: 'multiple', label: 'Several' },
-              { value: 'ranked', label: 'Order' },
-              { value: 'teams', label: 'Teams' },
-            ]}
-          />
-          {settings.pickType === 'multiple' && (
-            <Stepper label="Winners" value={settings.winners} min={2} max={5} onChange={(winners) => update({ winners })} />
-          )}
-          {settings.pickType === 'teams' && (
-            <Stepper label="Teams" value={settings.teams} min={2} max={4} onChange={(teams) => update({ teams })} />
-          )}
           {Platform.OS !== 'web' && (
             <Row label="Vibration (all games)" last>
               <Toggle label="Vibration" value={settings.haptics} onChange={(haptics) => update({ haptics })} />

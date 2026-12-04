@@ -1,5 +1,5 @@
 import { useNavigation } from 'expo-router';
-import { useEffect, useReducer, useRef, useState } from 'react';
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,23 +15,20 @@ import {
 import { CircleLook, FingerCircle } from '@/chooser/FingerCircle';
 import { GlowBackdrop, STAGE } from '@/chooser/GlowBackdrop';
 import { haptic } from '@/chooser/haptics';
-import { ResultPanel } from '@/chooser/ResultPanel';
 import type { TouchEvt } from '@/chooser/touchTypes';
 import { useTouches } from '@/chooser/useTouches';
 import { WinnerFlood } from '@/chooser/WinnerFlood';
 import { WinnerReveal } from '@/chooser/WinnerReveal';
-import { QuestionCard } from '@/questions/QuestionCard';
 import { useStore } from '@/settings/store';
-import { colors, playerColorNames, playerColors, teamColors } from '@/theme/colors';
+import { playerColorNames, playerColors } from '@/theme/colors';
 import { fonts } from '@/theme/type';
 import { Button } from '@/ui/Button';
 import { stageTabBarStyle } from '@/ui/navigation';
 
-const TEAM_LETTERS = ['A', 'B', 'C', 'D'];
 const SOFT_WHITE = 'rgba(255,255,255,0.7)';
 
-/** How each circle should look, and what it's labelled, right now. */
-function circleView(state: ChooserState, p: Player, now: number): { look: CircleLook; color: string; label?: string } {
+/** How each circle should look right now. One winner per round, no labels. */
+function circleView(state: ChooserState, p: Player, now: number): { look: CircleLook; color: string } {
   const color = playerColors[p.colorIndex];
   const o = state.outcome;
   if (state.phase === 'choosing' && o && state.choosingStartedAt !== null) {
@@ -41,19 +38,7 @@ function circleView(state: ChooserState, p: Player, now: number): { look: Circle
     return { look: lit === p.id ? 'highlight' : 'normal', color };
   }
   if (state.phase === 'result' && o) {
-    switch (o.type) {
-      case 'single':
-      case 'multiple':
-        return { look: o.winners.includes(p.id) ? 'winner' : 'loser', color };
-      case 'ranked': {
-        const rank = o.winners.indexOf(p.id) + 1;
-        return { look: rank === 1 ? 'winner' : 'normal', color, label: String(rank) };
-      }
-      case 'teams': {
-        const t = o.teams[p.id] ?? 0;
-        return { look: 'normal', color: teamColors[t], label: TEAM_LETTERS[t] };
-      }
-    }
+    return { look: o.winners.includes(p.id) ? 'winner' : 'loser', color };
   }
   return { look: 'normal', color };
 }
@@ -85,11 +70,12 @@ function IdleRing() {
 }
 
 export default function ChooserScreen() {
-  const { settings, pickConfig } = useStore();
+  const { settings, pickConfig: saved } = useStore();
+  // The chooser always picks exactly one person; Truth or Dare follows straight away.
+  const pickConfig = useMemo(() => ({ ...saved, type: 'single' as const }), [saved]);
   const insets = useSafeAreaInsets();
   const [state, dispatch] = useReducer(chooserReducer, pickConfig, initialState);
   const [now, setNow] = useState(() => Date.now());
-  const [questionOpen, setQuestionOpen] = useState(false);
   const [mouseInHoldMode, setMouseInHoldMode] = useState(false);
 
   // Settings changed (or loaded from storage): start a fresh round with them.
@@ -113,7 +99,7 @@ export default function ChooserScreen() {
   const allLifted = state.players.every((p) => !p.down);
   const firstWinner = state.outcome?.winners[0];
   const winnerPlayer = state.players.find((p) => p.id === firstWinner);
-  const singleWin = state.phase === 'result' && state.outcome?.type === 'single' && winnerPlayer;
+  const singleWin = state.phase === 'result' && winnerPlayer;
   // Once the reveal is up, only its buttons start the next round (no accidental resets).
   const revealLocked = !!singleWin && allLifted;
 
@@ -153,8 +139,6 @@ export default function ChooserScreen() {
   }, [lit, h]);
 
   const progress = countdownProgress(state, now);
-  const accent = winnerPlayer ? playerColors[winnerPlayer.colorIndex] : colors.accent;
-  const showPanel = state.phase === 'result' && allLifted && state.outcome && !singleWin;
 
   // Hide the bottom tab bar for the whole round so it can't steal fingers.
   const navigation = useNavigation();
@@ -205,14 +189,13 @@ export default function ChooserScreen() {
 
       {/* Circles step aside once the winner's reveal takes over the screen. */}
       {!revealLocked &&
-        views.map(({ p, look, color, label }) => (
+        views.map(({ p, look, color }) => (
           <FingerCircle
             key={p.id + ':' + p.colorIndex}
             x={p.x}
             y={p.y}
             color={color}
             look={look}
-            label={label}
             progress={state.phase === 'countdown' ? progress : 0}
           />
         ))}
@@ -242,27 +225,11 @@ export default function ChooserScreen() {
           key={'reveal' + winnerPlayer.id + state.choosingStartedAt}
           color={playerColors[winnerPlayer.colorIndex]}
           colorName={playerColorNames[winnerPlayer.colorIndex]}
-          x={winnerPlayer.x}
-          y={winnerPlayer.y}
           waiting={!allLifted}
           onNextRound={() => dispatch({ type: 'RESET' })}
         />
       )}
 
-      {/* Several winners, turn order or teams: a short summary card. */}
-      {showPanel && state.outcome && (
-        <View pointerEvents="box-none" style={[styles.bottomBar, styles.resultBar]}>
-          <ResultPanel
-            outcome={state.outcome}
-            accent={accent}
-            bottomInset={insets.bottom}
-            onQuestion={() => setQuestionOpen(true)}
-            onNewRound={() => dispatch({ type: 'RESET' })}
-          />
-        </View>
-      )}
-
-      <QuestionCard visible={questionOpen} accent={accent} onClose={() => setQuestionOpen(false)} />
     </View>
   );
 }
@@ -303,7 +270,6 @@ const styles = StyleSheet.create({
   topBar: { position: 'absolute', top: 0, left: 0, right: 0, alignItems: 'center' },
   brand: { fontFamily: fonts.display, fontSize: 13, letterSpacing: 1, color: SOFT_WHITE },
   bottomBar: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' },
-  resultBar: { paddingHorizontal: 16 },
   tapButtons: { flexDirection: 'row', gap: 12, paddingHorizontal: 16 },
   pickButton: { minWidth: 180 },
 });
