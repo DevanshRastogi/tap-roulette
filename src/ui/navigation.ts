@@ -20,3 +20,11 @@ export const stackScreenOptions = {
   headerBackButtonDisplayMode: 'minimal' as const,
   contentStyle: { backgroundColor: colors.bg },
 };
+
+/** Tab bar while the chooser's dark, glowing stage is showing. */
+export const stageTabBarStyle = {
+  ...tabBarStyle,
+  backgroundColor: '#100C0A',
+  borderTopColor: 'rgba(255,255,255,0.14)',
+  borderTopWidth: 1,
+};

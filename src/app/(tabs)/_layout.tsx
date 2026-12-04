@@ -1,20 +1,20 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router/tabs';
 import type { ComponentProps } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ColorValue, StyleSheet, View } from 'react-native';
 
 import { colors, ink, stroke } from '@/theme/colors';
 import { fonts } from '@/theme/type';
-import { tabBarStyle } from '@/ui/navigation';
+import { stageTabBarStyle, tabBarStyle } from '@/ui/navigation';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
 /** Each tab owns a colour; the active one sits in an ink-outlined pill of it. */
 function icon(name: IconName, outline: IconName, tint: string) {
-  function TabIcon({ focused }: { focused: boolean }) {
+  function TabIcon({ focused, color }: { focused: boolean; color: ColorValue }) {
     return (
       <View style={[styles.pill, focused && { backgroundColor: tint, borderColor: ink }]}>
-        <Ionicons name={focused ? name : outline} color={focused ? ink : colors.textMuted} size={22} />
+        <Ionicons name={focused ? name : outline} color={focused ? ink : (color as string)} size={22} />
       </View>
     );
   }
@@ -34,7 +34,14 @@ export default function TabLayout() {
       }}>
       <Tabs.Screen
         name="index"
-        options={{ title: 'Chooser', tabBarIcon: icon('finger-print', 'finger-print-outline', colors.accent) }}
+        options={{
+          title: 'Chooser',
+          tabBarIcon: icon('finger-print', 'finger-print-outline', colors.accent),
+          // The chooser is a dark, glowing stage; its bar goes dark with it.
+          tabBarStyle: stageTabBarStyle,
+          tabBarActiveTintColor: '#FFFFFF',
+          tabBarInactiveTintColor: 'rgba(255,255,255,0.6)',
+        }}
       />
       <Tabs.Screen
         name="wheel"

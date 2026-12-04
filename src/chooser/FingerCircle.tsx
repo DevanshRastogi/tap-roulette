@@ -11,7 +11,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
 
-import { ink, textOn } from '@/theme/colors';
+import { textOn } from '@/theme/colors';
 import { fonts } from '@/theme/type';
 
 export type CircleLook = 'normal' | 'highlight' | 'winner' | 'loser';
@@ -73,10 +73,14 @@ export function FingerCircle({ x, y, color, look, progress, label }: Props) {
           style={[
             styles.glow,
             glowStyle,
-            // The winner gets an ink halo so it stands out against its own colour flooding the screen.
+            // The winner gets a white halo so it stands out against its own colour flooding the screen.
             look === 'winner'
-              ? { backgroundColor: 'transparent', borderWidth: 4, borderColor: ink, opacity: 1 }
-              : { backgroundColor: color, opacity: look === 'highlight' ? 0.55 : 0.28 },
+              ? { backgroundColor: 'transparent', borderWidth: 4, borderColor: '#FFFFFF', opacity: 1 }
+              : {
+                  backgroundColor: color,
+                  opacity: look === 'highlight' ? 0.7 : 0.35,
+                  boxShadow: `0px 0px 40px ${color}`,
+                },
           ]}
         />
         {progress > 0 && (
@@ -85,8 +89,8 @@ export function FingerCircle({ x, y, color, look, progress, label }: Props) {
               cx={SIZE / 2}
               cy={SIZE / 2}
               r={RING_R}
-              stroke={ink}
-              strokeOpacity={0.15}
+              stroke="#FFFFFF"
+              strokeOpacity={0.2}
               strokeWidth={RING_W}
               fill="none"
             />
@@ -94,7 +98,7 @@ export function FingerCircle({ x, y, color, look, progress, label }: Props) {
               cx={SIZE / 2}
               cy={SIZE / 2}
               r={RING_R}
-              stroke={ink}
+              stroke="#FFFFFF"
               strokeWidth={RING_W}
               strokeLinecap="round"
               fill="none"
@@ -128,7 +132,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 3,
-    borderColor: ink,
+    borderColor: '#FFFFFF',
   },
   label: { fontFamily: fonts.display, fontSize: 22 },
 });

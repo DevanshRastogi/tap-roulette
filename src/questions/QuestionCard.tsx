@@ -1,24 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useStore } from '@/settings/store';
 import { colors, ink, stroke, textOn } from '@/theme/colors';
 import { fonts, type } from '@/theme/type';
 import { Button } from '@/ui/Button';
 import { Raised } from '@/ui/Raised';
 
-import { CATEGORIES, CATEGORY_BY_ID, Card, CategoryId } from './categories';
-import { DrawFilter, drawCard } from './deck';
-import { ALL_CARDS } from './questions';
-
-const ADULT = new Set<CategoryId>(CATEGORIES.filter((c) => c.adult).map((c) => c.id));
-
-const EMPTY_MESSAGE: Record<DrawFilter, string> = {
-  truth: 'No truth-style categories are switched on. Turn some on in Settings.',
-  dare: 'No dare categories are switched on. Turn on Dare (or Spicy) in Settings.',
-  any: 'Every question category is switched off. Turn some on in Settings.',
-};
+import { CATEGORY_BY_ID, Card } from './categories';
+import { useQuestionDraw } from './useQuestionDraw';
 
 interface Props {
   visible: boolean;
@@ -27,28 +17,15 @@ interface Props {
 }
 
 export function QuestionCard({ visible, accent, onClose }: Props) {
-  const { settings, history, setHistory } = useStore();
   const insets = useSafeAreaInsets();
+  const drawQuestion = useQuestionDraw();
   const [card, setCard] = useState<Card | null>(null);
   const [empty, setEmpty] = useState<string | null>(null);
 
-  const enabled = useMemo(
-    () => new Set((Object.keys(settings.categories) as CategoryId[]).filter((id) => settings.categories[id])),
-    [settings.categories],
-  );
-
-  const draw = (filter: DrawFilter) => {
-    const r = drawCard({
-      cards: ALL_CARDS,
-      enabled,
-      adultAllowed: settings.adultConfirmed,
-      adultCategories: ADULT,
-      filter,
-      history,
-    });
+  const draw = (filter: 'truth' | 'dare' | 'any') => {
+    const r = drawQuestion(filter);
     setCard(r.card);
-    setEmpty(r.card ? null : EMPTY_MESSAGE[filter]);
-    if (r.card) setHistory(r.history);
+    setEmpty(r.empty);
   };
 
   const close = () => {

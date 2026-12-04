@@ -36,6 +36,20 @@ export const playerColors = [
   '#D98E5B', // caramel
 ];
 
+/** Names shown when a colour is picked, so players know who it is. Same order as playerColors. */
+export const playerColorNames = [
+  'Tomato',
+  'Sunflower',
+  'Cobalt',
+  'Mint',
+  'Bubblegum',
+  'Tangerine',
+  'Sky',
+  'Lime',
+  'Teal',
+  'Caramel',
+];
+
 export const teamColors = ['#FF5A36', '#3D6BFF', '#FFC93C', '#3DDC97'];
 export const teamNames = ['Team Red', 'Team Blue', 'Team Gold', 'Team Mint'];
 

@@ -1,6 +1,7 @@
-import { useEffect, useReducer, useRef, useState } from 'react';
 import { useNavigation } from 'expo-router';
+import { useEffect, useReducer, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -12,19 +13,22 @@ import {
   suspenseHighlight,
 } from '@/chooser/chooserMachine';
 import { CircleLook, FingerCircle } from '@/chooser/FingerCircle';
+import { GlowBackdrop, STAGE } from '@/chooser/GlowBackdrop';
 import { haptic } from '@/chooser/haptics';
 import { ResultPanel } from '@/chooser/ResultPanel';
 import type { TouchEvt } from '@/chooser/touchTypes';
 import { useTouches } from '@/chooser/useTouches';
 import { WinnerFlood } from '@/chooser/WinnerFlood';
+import { WinnerReveal } from '@/chooser/WinnerReveal';
 import { QuestionCard } from '@/questions/QuestionCard';
 import { useStore } from '@/settings/store';
-import { colors, ink, playerColors, stroke, teamColors } from '@/theme/colors';
-import { fonts, type } from '@/theme/type';
+import { colors, playerColorNames, playerColors, teamColors } from '@/theme/colors';
+import { fonts } from '@/theme/type';
 import { Button } from '@/ui/Button';
-import { tabBarStyle } from '@/ui/navigation';
+import { stageTabBarStyle } from '@/ui/navigation';
 
 const TEAM_LETTERS = ['A', 'B', 'C', 'D'];
+const SOFT_WHITE = 'rgba(255,255,255,0.7)';
 
 /** How each circle should look, and what it's labelled, right now. */
 function circleView(state: ChooserState, p: Player, now: number): { look: CircleLook; color: string; label?: string } {
@@ -54,6 +58,32 @@ function circleView(state: ChooserState, p: Player, now: number): { look: Circle
   return { look: 'normal', color };
 }
 
+/** Idle invitation: a slowly turning ring of colours around the prompt. */
+function IdleRing() {
+  const spin = useSharedValue(0);
+  useEffect(() => {
+    spin.set(withRepeat(withTiming(360, { duration: 14000, easing: Easing.linear }), -1, false));
+  }, [spin]);
+  const style = useAnimatedStyle(() => ({ transform: [{ rotate: `${spin.get()}deg` }] }));
+  return (
+    <Animated.View style={[styles.ring, style]}>
+      {playerColors.slice(0, 6).map((c, i) => (
+        <View
+          key={c}
+          style={[
+            styles.ringDot,
+            {
+              backgroundColor: c,
+              boxShadow: `0px 0px 18px ${c}`,
+              transform: [{ rotate: `${i * 60 - 90}deg` }, { translateX: 140 }],
+            },
+          ]}
+        />
+      ))}
+    </Animated.View>
+  );
+}
+
 export default function ChooserScreen() {
   const { settings, pickConfig } = useStore();
   const insets = useSafeAreaInsets();
@@ -79,12 +109,21 @@ export default function ChooserScreen() {
     return () => clearInterval(id);
   }, [ticking]);
 
+  // ---- Derived UI state ----------------------------------------------------
+  const allLifted = state.players.every((p) => !p.down);
+  const firstWinner = state.outcome?.winners[0];
+  const winnerPlayer = state.players.find((p) => p.id === firstWinner);
+  const singleWin = state.phase === 'result' && state.outcome?.type === 'single' && winnerPlayer;
+  // Once the reveal is up, only its buttons start the next round (no accidental resets).
+  const revealLocked = !!singleWin && allLifted;
+
   const { ref, handlers } = useTouches((e: TouchEvt) => {
     const t = Date.now();
     setNow(t);
     if (e.type === 'sync') {
       dispatch({ type: 'SYNC', activeIds: e.activeIds, now: t });
     } else if (e.type === 'down') {
+      if (revealLocked) return;
       if (e.pointerType === 'mouse' && settings.mode === 'hold') setMouseInHoldMode(true);
       dispatch({ type: 'DOWN', pointerId: e.id, x: e.x, y: e.y, now: t });
     } else if (e.type === 'move') {
@@ -113,48 +152,43 @@ export default function ChooserScreen() {
     if (lit) haptic.tick(h);
   }, [lit, h]);
 
-  // ---- Derived UI state ----------------------------------------------------
   const progress = countdownProgress(state, now);
-  const allLifted = state.players.every((p) => !p.down);
-  const showResult = state.phase === 'result' && allLifted && state.outcome;
-  const firstWinner = state.outcome?.winners[0];
-  const winnerPlayer = state.players.find((p) => p.id === firstWinner);
   const accent = winnerPlayer ? playerColors[winnerPlayer.colorIndex] : colors.accent;
-  const busy = state.phase === 'countdown' || state.phase === 'choosing';
-  const showChrome = !busy && !(state.phase === 'result' && !allLifted);
+  const showPanel = state.phase === 'result' && allLifted && state.outcome && !singleWin;
 
-  // Hide the bottom tab bar while a round is in progress so it can't steal fingers.
+  // Hide the bottom tab bar for the whole round so it can't steal fingers.
   const navigation = useNavigation();
-  const playing = state.phase !== 'idle' && !(state.phase === 'result' && allLifted);
+  const playing = state.phase !== 'idle';
   useEffect(() => {
-    navigation.setOptions({ tabBarStyle: playing ? { display: 'none' } : tabBarStyle });
+    navigation.setOptions({ tabBarStyle: playing ? { display: 'none' } : stageTabBarStyle });
   }, [navigation, playing]);
 
   let hint: { title: string; sub: string } | null = null;
   if (state.phase === 'idle') {
     hint =
       settings.mode === 'hold'
-        ? { title: 'Fingers down, everyone', sub: 'Hold still. Someone gets picked after 3 seconds.' }
-        : { title: 'Tap once per player', sub: 'Tap a dot again to remove it.' };
+        ? { title: 'Fingers down', sub: 'Everyone hold one finger on the screen' }
+        : { title: 'Tap to add', sub: 'One tap per player, then hit Pick' };
   } else if (state.phase === 'collecting' && settings.mode === 'hold') {
     hint = mouseInHoldMode
-      ? {
-          title: 'A mouse is only one finger',
-          sub: 'Switch to “Tap to add” in the Settings tab to play with a mouse.',
-        }
-      : { title: 'Waiting for more fingers…', sub: 'At least 2 players needed.' };
+      ? { title: 'Need more fingers', sub: 'A mouse is one finger. Switch to “Tap to add” in Settings.' }
+      : { title: 'Need more fingers', sub: 'At least 2 players' };
   } else if (state.phase === 'collecting' && settings.mode === 'tap' && state.players.length < 2) {
-    hint = { title: 'Add at least one more player', sub: '' };
+    hint = { title: 'One more', sub: 'At least 2 players' };
+  } else if (state.phase === 'countdown') {
+    hint = { title: 'Hold still…', sub: '' };
   }
 
   return (
     <View style={styles.root}>
+      <GlowBackdrop />
+
       {/* Touch surface: fills the screen, everything visual sits on top with pointerEvents none. */}
       <View ref={ref} style={StyleSheet.absoluteFill} {...handlers} />
 
-      {state.phase === 'result' && state.outcome?.type === 'single' && winnerPlayer && (
+      {singleWin && (
         <WinnerFlood
-          key={winnerPlayer.id + state.choosingStartedAt}
+          key={'flood' + winnerPlayer.id + state.choosingStartedAt}
           x={winnerPlayer.x}
           y={winnerPlayer.y}
           color={playerColors[winnerPlayer.colorIndex]}
@@ -163,48 +197,29 @@ export default function ChooserScreen() {
 
       {hint && (
         <View pointerEvents="none" style={styles.hint}>
-          {state.phase === 'idle' && (
-            <View style={styles.target}>
-              {playerColors.slice(0, 5).map((c, i) => (
-                <View
-                  key={c}
-                  style={[
-                    styles.targetDot,
-                    {
-                      backgroundColor: c,
-                      transform: [{ rotate: `${i * 72 - 90}deg` }, { translateX: 148 }],
-                    },
-                  ]}
-                />
-              ))}
-            </View>
-          )}
+          {state.phase === 'idle' && <IdleRing />}
           <Text style={styles.hintTitle}>{hint.title}</Text>
           {hint.sub ? <Text style={styles.hintSub}>{hint.sub}</Text> : null}
         </View>
       )}
 
-      {views.map(({ p, look, color, label }) => (
-        <FingerCircle
-          key={p.id + ':' + p.colorIndex}
-          x={p.x}
-          y={p.y}
-          color={color}
-          look={look}
-          label={label}
-          progress={state.phase === 'countdown' ? progress : 0}
-        />
-      ))}
+      {/* Circles step aside once the winner's reveal takes over the screen. */}
+      {!revealLocked &&
+        views.map(({ p, look, color, label }) => (
+          <FingerCircle
+            key={p.id + ':' + p.colorIndex}
+            x={p.x}
+            y={p.y}
+            color={color}
+            look={look}
+            label={label}
+            progress={state.phase === 'countdown' ? progress : 0}
+          />
+        ))}
 
-      {showChrome && (
-        <View pointerEvents="box-none" style={[styles.topBar, { paddingTop: insets.top + 8 }]}>
-          <View pointerEvents="none" style={styles.brandRow}>
-            <Text style={styles.brand}>TAP ROULETTE</Text>
-            <View style={styles.modeTag}>
-              <Text style={styles.modeText}>{settings.mode === 'hold' ? 'Hold mode' : 'Tap mode'}
-                {state.players.length > 0 ? ` · ${state.players.length}` : ''}</Text>
-            </View>
-          </View>
+      {state.phase === 'idle' && (
+        <View pointerEvents="none" style={[styles.topBar, { paddingTop: insets.top + 10 }]}>
+          <Text style={styles.brand}>TAP ROULETTE</Text>
         </View>
       )}
 
@@ -222,12 +237,25 @@ export default function ChooserScreen() {
         </View>
       )}
 
-      {showResult && state.outcome && (
+      {singleWin && (
+        <WinnerReveal
+          key={'reveal' + winnerPlayer.id + state.choosingStartedAt}
+          color={playerColors[winnerPlayer.colorIndex]}
+          colorName={playerColorNames[winnerPlayer.colorIndex]}
+          x={winnerPlayer.x}
+          y={winnerPlayer.y}
+          waiting={!allLifted}
+          onNextRound={() => dispatch({ type: 'RESET' })}
+        />
+      )}
+
+      {/* Several winners, turn order or teams: a short summary card. */}
+      {showPanel && state.outcome && (
         <View pointerEvents="box-none" style={[styles.bottomBar, styles.resultBar]}>
           <ResultPanel
             outcome={state.outcome}
             accent={accent}
-            bottomInset={0}
+            bottomInset={insets.bottom}
             onQuestion={() => setQuestionOpen(true)}
             onNewRound={() => dispatch({ type: 'RESET' })}
           />
@@ -240,7 +268,7 @@ export default function ChooserScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bg, overflow: 'hidden' },
+  root: { flex: 1, backgroundColor: STAGE, overflow: 'hidden' },
   hint: {
     position: 'absolute',
     top: 0,
@@ -251,48 +279,29 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 32,
   },
-  target: {
+  ring: {
     position: 'absolute',
-    width: 296,
-    height: 296,
-    borderRadius: 148,
-    borderWidth: stroke,
-    borderColor: ink,
-    borderStyle: 'dashed',
+    width: 280,
+    height: 280,
+    borderRadius: 140,
+    borderWidth: 1.5,
+    borderColor: 'rgba(255,255,255,0.25)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  targetDot: {
-    position: 'absolute',
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    borderWidth: stroke,
-    borderColor: ink,
+  ringDot: { position: 'absolute', width: 22, height: 22, borderRadius: 11 },
+  hintTitle: {
+    fontFamily: fonts.displayBlack,
+    fontSize: 30,
+    lineHeight: 38,
+    letterSpacing: -2,
+    color: '#FFFFFF',
+    textAlign: 'center',
+    maxWidth: 240,
   },
-  hintTitle: { ...type.display, fontSize: 24, lineHeight: 32, textAlign: 'center', maxWidth: 260 },
-  hintSub: { ...type.muted, fontSize: 15, textAlign: 'center', marginTop: 12, maxWidth: 220 },
-  topBar: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-  },
-  brandRow: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  brand: { fontFamily: fonts.display, fontSize: 14, letterSpacing: -0.5, color: ink },
-  modeTag: {
-    borderWidth: stroke,
-    borderColor: ink,
-    borderRadius: 999,
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-    backgroundColor: colors.yellow,
-  },
-  modeText: { fontFamily: fonts.bodyBold, fontSize: 12, color: ink },
+  hintSub: { fontFamily: fonts.bodyMedium, color: SOFT_WHITE, fontSize: 15, textAlign: 'center', marginTop: 10, maxWidth: 200 },
+  topBar: { position: 'absolute', top: 0, left: 0, right: 0, alignItems: 'center' },
+  brand: { fontFamily: fonts.display, fontSize: 13, letterSpacing: 1, color: SOFT_WHITE },
   bottomBar: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' },
   resultBar: { paddingHorizontal: 16 },
   tapButtons: { flexDirection: 'row', gap: 12, paddingHorizontal: 16 },
