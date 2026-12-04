@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Href, router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
@@ -106,7 +106,9 @@ export default function EditWheelScreen() {
                   style={styles.flex}
                   onPress={() => {
                     deleteWheel(existing.id);
+                    // Back to the wheel list, whichever way this screen was reached.
                     router.dismissAll();
+                    router.replace('/wheel' as Href);
                   }}
                 />
               </View>
