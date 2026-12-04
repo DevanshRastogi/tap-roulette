@@ -4,11 +4,16 @@
     "appVersionSource": "local"
   },
   "build": {
+    "base": {
+      "node": "26.14.0"
+    },
     "preview": {
+      "extends": "base",
       "distribution": "internal",
       "android": { "buildType": "apk" }
     },
     "production": {
+      "extends": "base",
       "android": { "buildType": "app-bundle" }
     }
   }
