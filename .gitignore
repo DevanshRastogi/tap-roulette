@@ -46,3 +46,26 @@ example
 .claude/skills/design-taste-frontend/assets/
 # Skill working folders
 .taste-skill/
+
+# Secrets and signing material: never commit these
+.env
+.env.*
+!.env.example
+credentials.json
+*.keystore
+google-services.json
+GoogleService-Info.plist
+*.der
+*.cer
+*.crt
+.npmrc
+
+# Build outputs (APKs are published as GitHub Release files, not committed)
+*.apk
+*.aab
+*.ipa
+build/
+
+# Personal editor and assistant settings
+.claude/settings.local.json
+*.local.json

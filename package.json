@@ -24,8 +24,6 @@
     "expo-symbols": "~58.0.5",
     "expo-system-ui": "~58.0.7",
     "expo-web-browser": "~58.1.0",
-    "jest": "~30.5.2",
-    "jest-expo": "~58.0.16",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
@@ -41,7 +39,9 @@
     "@types/react": "~19.3.0",
     "eslint": "^9.0.0",
     "eslint-config-expo": "~58.0.4",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "jest": "~30.5.2",
+    "jest-expo": "~58.0.16"
   },
   "scripts": {
     "start": "expo start",
@@ -55,5 +55,9 @@
   "private": true,
   "jest": {
     "preset": "jest-expo"
+  },
+  "overrides": {
+    "minimatch@>=7.0.0 <11.0.8": "^11.0.10",
+    "glob@>=9.0.0 <14.0.6": "^14.0.7"
   }
 }

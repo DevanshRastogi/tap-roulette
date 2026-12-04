@@ -3,7 +3,24 @@
 A party app: everyone puts a finger on the screen and Tap Roulette picks someone. The chosen
 player can then get a truth, dare or conversation card.
 
-## Run it
+## Download (Android)
+
+1. On your Android phone, open this project's **Releases** page on GitHub and download the latest
+   `tap-roulette-*.apk`.
+2. Open the file. Android will ask you to allow installs from your browser or file manager the
+   first time; allow it, then tap **Install**.
+3. Open Tap Roulette from your home screen. It works fully offline.
+
+## Privacy and security
+
+- The app works completely offline. It has no accounts, no ads, no analytics and makes no network
+  requests. Settings and your custom wheels are stored only on your phone.
+- No API keys, passwords or signing keys are in this repository. The Android signing key is held
+  by Expo's build service (EAS), not in git. `.gitignore` blocks `.env` files, keystores and
+  other credential files.
+- Found a problem? Please open an issue.
+
+## Run it from source
 
 Open PowerShell in this folder (`tap-roulette`) and run:
 
@@ -52,6 +69,17 @@ stageshow.
 
 All cards live in `src/questions/questions.ts`. Add new ones to the **end** of a list.
 Built-in wheels live in `src/games/wheel/presets.ts`.
+
+## Build the Android app
+
+Builds run in the cloud with Expo EAS (free account needed):
+
+```powershell
+npx eas-cli login
+npx eas-cli build --platform android --profile preview
+```
+
+`preview` makes an installable `.apk`; `production` makes an `.aab` for Google Play.
 
 ## Developer commands
 
