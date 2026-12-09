@@ -5,8 +5,9 @@ player can then get a truth, dare or conversation card.
 
 ## Download (Android)
 
-1. On your Android phone, open this project's **Releases** page on GitHub and download the latest
-   `tap-roulette-*.apk`.
+1. On your Android phone, download the latest APK:
+   **[tap-roulette-v1.0.0.apk](https://github.com/DevanshRastogi/tap-roulette/releases/latest/download/tap-roulette-v1.0.0.apk)**
+   (or open the [Releases page](https://github.com/DevanshRastogi/tap-roulette/releases/latest)).
 2. Open the file. Android will ask you to allow installs from your browser or file manager the
    first time; allow it, then tap **Install**.
 3. Open Tap Roulette from your home screen. It works fully offline.
